@@ -219,7 +219,7 @@ class Box{
    this.boxHeight = height;
  }
  void Draw()
- {
+ {  
    shapeMode(CORNERS);
    pushMatrix();
    translate(left, top);
