@@ -76,11 +76,10 @@ void PartOne()
 
   circle(mouseX, mouseY, radius*2);
   boolean collidedWithLine = false;
-
   // TODO: Implement Circle-To-Line collision
   // A function would be best, so you can reuse it later!
   // Be sure to change to the boolean if a collision is detected.
-
+  
 
   if (collidedWithLine)
     fill(collide);
@@ -196,20 +195,17 @@ void Prev()
     currentPart = 4;
 }
 
-class Circle{
-  float top, left, radius;
-  Circle(float top, float left, float radius)
-  {
-    this.top = top;
-    this.left = left;
-    this.radius = radius;
-  }
-  
-  public PVector circleToLine(PVector line)
-  {
-    return new PVector(0,0);
-  }
+public void buttonNext()
+{
+  Next();
 }
+
+public void buttonPrevious()
+{
+  Prev();
+}
+
+
 
 //Rewrite with PVector?
 class Box{
