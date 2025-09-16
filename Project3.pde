@@ -1,0 +1,174 @@
+import controlP5.*;
+ControlP5 cp5;
+
+/*====== UI variables ======*/
+int currentPart = 1;
+
+/*====== Colors for collision results ======*/
+// You may change these to something else, whether due to difficulty
+// seeing green/red, or just personal preference!
+color noCollide = color(255, 0, 0);
+color collide = color(0, 255, 0);
+
+/*====== Box storage for part 4 ======*/
+ArrayList<Box> boxes = new ArrayList<Box>();
+
+/* TODO(s):
+Create a Box class
+Create a class for holding data for a moving object
+*/
+int weightVal = 3;
+void setup()
+{
+  size(1200, 800, P2D);
+
+  /*====== UI SETUP ======*/
+  cp5 = new ControlP5(this);
+  // TODO: Add controls
+
+  /*====== CREATE BOXES FOR PART 4 ======*/
+  boxes.add(new Box(200, 150, 100, 150));
+  boxes.add(new Box(400, 150, 100, 350));
+  boxes.add(new Box(425, 50, 300, 50));
+  for (int i = 0; i < 3; i++)
+    for (int j = 0; j < 3; j++)
+      boxes.add(new Box(600+i*150, 300+j*150, 80, 80));
+
+  // Borders of the window, boxes are just off screen.
+  boxes.add(new Box(-10, -10, width+10, 10));
+  boxes.add(new Box(-10, 0, 10, height));
+  boxes.add(new Box(0, height, width, height+10));
+  boxes.add(new Box(width, 0, width+10, height));
+  
+  strokeWeight(weightVal); // Make lines easier to see
+}
+
+void PartOne()
+{
+  /*====== PROVIDED LINE DATA - DON'T CHANGE THESE VALUES! ======*/
+  PVector p1 = new PVector(100, 500);
+  PVector p2 = new PVector(800, 200);
+  line(p1.x, p1.y, p2.x, p2.y);
+  circle(p1.x, p1.y, 10);
+  circle(p2.x, p2.y, 10);
+
+  circle(mouseX, mouseY, radius*2);
+  boolean collidedWithLine = false;
+
+  // TODO: Implement Circle-To-Line collision
+  // A function would be best, so you can reuse it later!
+  // Be sure to change to the boolean if a collision is detected.
+
+
+  if (collidedWithLine)
+    fill(collide);
+  else
+    fill(noCollide);
+}
+
+void PartTwo()
+{
+  /*====== PROVIDED DATA - DON'T CHANGE THESE VALUES! ======*/
+  // A rectangle defined by a point, plus a width and height
+  PVector topLeft = new PVector(100, 300);
+  float rWidth = 150;
+  float rHeight = 100;
+
+  // A series of points for the polygon shape
+  ArrayList<PVector> points = new ArrayList<PVector>();
+  points.add(new PVector(400, 200));
+  points.add(new PVector(600, 200));
+  points.add(new PVector(550, 300));
+  points.add(new PVector(650, 400));
+  points.add(new PVector(550, 450));
+  points.add(new PVector(600, 600));
+  points.add(new PVector(400, 600));
+  points.add(new PVector(450, 400));
+
+  // Draw polygon
+  beginShape();
+  for (int i = 0; i < points.size(); i++)
+    vertex(points.get(i).x, points.get(i).y);
+  endShape();
+
+  // Draw the rectangle
+  rect(topLeft.x, topLeft.y, rWidth, rHeight);
+  strokeWeight(weightVal); // Make lines easier to see
+  /*====== PROVIDED DATA -- DON'T CHANGE THESE VALUES! ======*/
+
+  // TODO: Implement 4 line-to-circle collision tests for the 4 edges of the box
+  
+  // TODO: Implement a line-to-circle collision tests for each pair of adjacent points
+  // from the points ArrayList.
+  // For each collision test, draw a color-coded line based on results
+  
+
+  strokeWeight(1);
+  stroke(0);
+  circle(mouseX, mouseY, radius*2);
+}
+
+void PartThree()
+{
+  Box b = new Box(200, 250, 400, 300);
+    
+  // TODO: Draw the box, implement box-to-circle collision
+  
+}
+
+void PartFour()
+{
+  // TODO: Draw the boxes from the ArrayList
+  
+  strokeWeight(weightVal);
+  // TODO: Implement box-to-circle collision against all boxes in the ArrayList object.
+  // If there is a collision, "bounce" the moving object by inversting the appropriate
+  // component of its direction vector
+  
+  stroke(255);
+  // TODO: Draw a line from the object to the mouse (for aiming the object's direction vector)
+  stroke(0);
+
+  return;
+}
+
+void draw()
+{
+  background(100);
+  
+  if (currentPart == 1)
+    PartOne();
+  if (currentPart == 2)
+    PartTwo();
+  if (currentPart == 3)
+    PartThree();
+  if (currentPart == 4)
+    PartFour();
+}
+
+void mouseClicked()
+{
+  // Ignore mouse clicks over controls
+  if (cp5.isMouseOver())
+    return;
+    
+  if (currentPart == 4)
+  {
+    // TODO: Get a direction vector from the object's center to the mouse
+    // Normalize and set the object's direction vector with it
+  }
+}
+
+void Next()
+{
+  currentPart++;
+  if (currentPart > 4)
+    currentPart = 1;
+}
+
+void Prev()
+{
+  currentPart--;
+  if (currentPart < 1)
+    currentPart = 4;
+}
