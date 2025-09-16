@@ -1,4 +1,5 @@
 import controlP5.*;
+//import java.util.ArayList;
 ControlP5 cp5;
 
 /*====== UI variables ======*/
@@ -25,7 +26,26 @@ void setup()
   /*====== UI SETUP ======*/
   cp5 = new ControlP5(this);
   // TODO: Add controls
-
+  cp5.addSlider("sliderRadius")
+     .setCaptionLabel("Radius")
+     .setRange(10,80)
+     .setPosition(40,50)
+     .setWidth(100);
+  cp5.addSlider("sliderMovementSpeed")
+     .setCaptionLabel("Movement Speed")
+     .setRange(10,80)
+     .setPosition(40,70)
+     .setWidth(100);
+  cp5.addButton("buttonPrevious")
+     .setPosition(40, 20)
+     .setLabel("PREV");
+  cp5.addButton("buttonNext")
+     .setPosition(120, 20)
+     .setLabel("NEXT");
+  cp5.addToggle("toggleDebug")
+     .setPosition(200, 20)
+     .setLabel("DEBUG");
+     
   /*====== CREATE BOXES FOR PART 4 ======*/
   boxes.add(new Box(200, 150, 100, 150));
   boxes.add(new Box(400, 150, 100, 350));
@@ -45,6 +65,8 @@ void setup()
 
 void PartOne()
 {
+  
+  int radius = (int)cp5.getController("sliderRadius").getValue();
   /*====== PROVIDED LINE DATA - DON'T CHANGE THESE VALUES! ======*/
   PVector p1 = new PVector(100, 500);
   PVector p2 = new PVector(800, 200);
@@ -68,6 +90,7 @@ void PartOne()
 
 void PartTwo()
 {
+  int radius = (int)cp5.getController("sliderRadius").getValue();
   /*====== PROVIDED DATA - DON'T CHANGE THESE VALUES! ======*/
   // A rectangle defined by a point, plus a width and height
   PVector topLeft = new PVector(100, 300);
@@ -171,4 +194,50 @@ void Prev()
   currentPart--;
   if (currentPart < 1)
     currentPart = 4;
+}
+
+class Circle{
+  float top, left, radius;
+  Circle(float top, float left, float radius)
+  {
+    this.top = top;
+    this.left = left;
+    this.radius = radius;
+  }
+  
+  public PVector circleToLine(PVector line)
+  {
+    return new PVector(0,0);
+  }
+}
+
+//Rewrite with PVector?
+class Box{
+  float top, left, boxWidth, boxHeight;
+  
+ Box(float top, float left, float width, float height)
+ {
+   this.top = top;
+   this.left = left;
+   this.boxWidth = width;
+   this.boxHeight = height;
+ }
+ void Draw()
+ {
+   shapeMode(CORNERS);
+   pushMatrix();
+   translate(left, top);
+   rect(0, 0, boxWidth, boxHeight);
+   popMatrix();
+
+ }
+ 
+ //Functions to get per side vector?
+ /*
+ PVector getTop()
+ {
+   return new PVector();
+ }
+ */
+ 
 }
