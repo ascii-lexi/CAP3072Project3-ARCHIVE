@@ -82,11 +82,11 @@ boolean CircleToLine(PVector lineStart, PVector lineEnd, PVector circleCenter, i
     circle(projPointRasterVec.x, projPointRasterVec.y, 10);
   }
   
-  //Calculate if projected dot is within circle
+  //Calculate if projected dot is within circle and inside lineSegment
   PVector seperation = new PVector(circleCenter.x - projPointRasterVec.x, circleCenter.y - projPointRasterVec.y);
   float startDist = new PVector(projPointRasterVec.x - lineStart.x, projPointRasterVec.y - lineStart.y).mag();
   float endDist = new PVector(projPointRasterVec.x - lineEnd.x, projPointRasterVec.y - lineEnd.y).mag();
-  
+
   if(seperation.mag() <= circleRadius && startDist + endDist <= lineMag + circleRadius)
   {
     return true;
@@ -154,8 +154,26 @@ void PartTwo()
   rect(topLeft.x, topLeft.y, rWidth, rHeight);
   strokeWeight(weightVal); // Make lines easier to see
   /*====== PROVIDED DATA -- DON'T CHANGE THESE VALUES! ======*/
-
+  Box box = new Box(topLeft.x, topLeft.y, rWidth, rHeight);
   // TODO: Implement 4 line-to-circle collision tests for the 4 edges of the box
+  //boolean CircleToLine(PVector lineStart, PVector lineEnd, PVector circleCenter, int circleRadius)
+  boolean boolCollide = false;
+  for(Line line : box.getLines())
+  {
+    if (CircleToLine(line.startPos, line.endPos, new PVector(mouseX, mouseY), radius))
+    {
+      boolCollide = true;
+    }
+  }
+  if(boolCollide)
+  {
+    fill(collide);
+  }
+  else
+  {
+    fill(noCollide);
+  }
+  
   
   // TODO: Implement a line-to-circle collision tests for each pair of adjacent points
   // from the points ArrayList.
@@ -242,35 +260,55 @@ public void buttonPrevious()
   Prev();
 }
 
+class Line{
+ public PVector startPos;
+ public PVector endPos;
+ Line(PVector startPos, PVector endPos)
+ {
+   this.startPos = startPos;
+   this.endPos = endPos;
+ }
+ Line(float startX, float startY, float endX, float endY)
+ {
+   startPos = new PVector(startX, startY);
+   endPos = new PVector(endX, endY);
+ }
+}
 
 
-//Rewrite with PVector?
 class Box{
   float top, left, boxWidth, boxHeight;
   
- Box(float top, float left, float width, float height)
+  public Line lineTop, lineRight, lineLeft, lineBottom;
+  
+ Box(float left, float top, float boxWidth, float boxHeight)
  {
    this.top = top;
    this.left = left;
-   this.boxWidth = width;
-   this.boxHeight = height;
+   this.boxWidth = boxWidth;
+   this.boxHeight = boxHeight;
+   
+   lineTop = new Line(left, top, left + boxWidth, top);
+   lineLeft = new Line(left, top, left, top + boxHeight);
+   lineBottom = new Line(left, top + boxHeight, left + boxWidth, top + boxHeight);
+   lineRight = new Line(left + boxWidth, top, left + boxWidth, top + boxHeight);
  }
+ 
+ ArrayList<Line> getLines()
+ {
+   ArrayList<Line> list = new ArrayList();
+   list.add(lineTop);
+   list.add(lineLeft);
+   list.add(lineRight);
+   list.add(lineBottom);
+   return list;
+ }
+
+ 
  void Draw()
  {  
    shapeMode(CORNERS);
-   pushMatrix();
-   translate(left, top);
-   rect(0, 0, boxWidth, boxHeight);
-   popMatrix();
+   rect(left, top, boxWidth, boxHeight);
 
  }
- 
- //Functions to get per side vector?
- /*
- PVector getTop()
- {
-   return new PVector();
- }
- */
- 
 }
