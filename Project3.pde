@@ -63,6 +63,40 @@ void setup()
   strokeWeight(weightVal); // Make lines easier to see
 }
 
+void CircleToLine(PVector lineStart, PVector lineEnd, PVector circleCenter, int circleRadius)
+{
+  PVector lineVec = new PVector(lineEnd.x - lineStart.x, lineEnd.y - lineStart.y);
+  float lineMag = lineVec.mag();
+  lineVec.normalize();
+  
+  PVector lineToCircle = new PVector(circleCenter.x - lineStart.x, circleCenter.y - lineStart.y);
+  
+  lineVec.mult(lineVec.dot(lineToCircle));
+  
+  PVector projPointRasterVec = new PVector(lineVec.x + lineStart.x, lineVec.y + lineStart.y); 
+  
+  if(cp5.getController("toggleDebug").getValue() == 1)
+  {
+    line((int)lineStart.x, (int)lineStart.y, (int)lineToCircle.x + lineStart.x, (int)lineToCircle.y + lineStart.y);
+    line(circleCenter.x, circleCenter.y, projPointRasterVec.x, projPointRasterVec.y);
+    circle(projPointRasterVec.x, projPointRasterVec.y, 10);
+  }
+  
+  //Calculate if projected dot is within circle
+  PVector seperation = new PVector(circleCenter.x - projPointRasterVec.x, circleCenter.y - projPointRasterVec.y);
+  if(seperation.mag() <= circleRadius)
+  {
+    return true;
+  }
+  else
+  {
+    return false;
+  }
+  
+  
+}
+
+
 void PartOne()
 {
   
@@ -79,7 +113,7 @@ void PartOne()
   // TODO: Implement Circle-To-Line collision
   // A function would be best, so you can reuse it later!
   // Be sure to change to the boolean if a collision is detected.
-  
+  CircleToLine(p1, p2, new PVector(mouseX, mouseY), radius);
 
   if (collidedWithLine)
     fill(collide);
