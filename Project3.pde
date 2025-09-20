@@ -70,10 +70,22 @@ boolean CircleToLine(PVector lineStart, PVector lineEnd, PVector circleCenter, i
   lineVec.normalize();
   
   PVector lineToCircle = new PVector(circleCenter.x - lineStart.x, circleCenter.y - lineStart.y);
+  float dotProd = lineVec.dot(lineToCircle);
   
-  lineVec.mult(lineVec.dot(lineToCircle));
+  lineVec.mult(dotProd);
   
-  PVector projPointRasterVec = new PVector(lineVec.x + lineStart.x, lineVec.y + lineStart.y); 
+  PVector projPointRasterVec = new PVector(lineVec.x + lineStart.x, lineVec.y + lineStart.y);
+  
+  if(dotProd > 0 && lineVec.mag() > lineMag)
+  {
+    projPointRasterVec = new PVector(lineEnd.x, lineEnd.y);
+  }
+  else if(dotProd < 0)
+  {
+    projPointRasterVec = new PVector(lineStart.x, lineStart.y);
+  }
+  
+  
   
   if(cp5.getController("toggleDebug").getValue() == 1)
   {
