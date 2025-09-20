@@ -170,13 +170,38 @@ void PartTwo()
   // TODO: Implement 4 line-to-circle collision tests for the 4 edges of the box
   //boolean CircleToLine(PVector lineStart, PVector lineEnd, PVector circleCenter, int circleRadius)
   boolean boolCollide = false;
+  
+  //Box Collision Check
   for(Line line : box.getLines())
   {
     if (CircleToLine(line.startPos, line.endPos, new PVector(mouseX, mouseY), radius))
     {
       boolCollide = true;
-    }
+    }  
   }
+  
+  //Poligon Collision Check
+  int i = 0;
+  while(i < points.size())
+  {
+    Line currentLine;
+    if(i + 1 == points.size())
+    {
+      currentLine = new Line(points.get(i).x, points.get(i).y, points.get(0).x, points.get(0).y);
+    }
+    else
+    {
+      currentLine = new Line(points.get(i).x, points.get(i).y, points.get(i + 1).x, points.get(i + 1).y);
+    }
+    if(CircleToLine(currentLine.startPos, currentLine.endPos, new PVector(mouseX, mouseY), radius))
+    {
+      boolCollide = true;
+    }
+    i++;
+  }
+  
+  
+  
   if(boolCollide)
   {
     fill(collide);
