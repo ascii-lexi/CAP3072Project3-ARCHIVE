@@ -222,11 +222,17 @@ void PartTwo()
   circle(mouseX, mouseY, radius*2);
 }
 
+
 void PartThree()
 {
   Box b = new Box(200, 250, 400, 300);
-    
-  // TODO: Draw the box, implement box-to-circle collision
+  //Draw Circle
+  float radius = cp5.getController("sliderRadius").getValue();
+  PVector circlePos = new PVector(mouseX, mouseY);
+  b.Draw();
+  circlePos = b.BoxToCircle(circlePos, radius);
+  circle(circlePos.x, circlePos.y, radius * 2);
+  
   
 }
 
@@ -314,7 +320,7 @@ class Line{
 
 
 class Box{
-  float top, left, boxWidth, boxHeight;
+  public float top, left, boxWidth, boxHeight;
   
   public Line lineTop, lineRight, lineLeft, lineBottom;
   
@@ -329,6 +335,39 @@ class Box{
    lineLeft = new Line(left, top, left, top + boxHeight);
    lineBottom = new Line(left, top + boxHeight, left + boxWidth, top + boxHeight);
    lineRight = new Line(left + boxWidth, top, left + boxWidth, top + boxHeight);
+ }
+ 
+ //Returns the updated circlePos, accounting for collision
+ PVector BoxToCircle(PVector circlePos, float radius)
+ {
+   float closestPointX = max(left, min(left+boxWidth, circlePos.x));
+   float closestPointY = max(top, min(top+boxHeight, circlePos.y));
+   
+   PVector toCenter = new PVector(circlePos.x - closestPointX, circlePos.y - closestPointY);
+   boolean debug = cp5.getController("toggleDebug").getValue() == 1;
+   if(debug)
+   {
+      noFill();
+      circle(circlePos.x, circlePos.y, radius * 2);
+      fill(noCollide);
+      circle(closestPointX, closestPointY, 10);
+      line(closestPointX, closestPointY, closestPointX + toCenter.x, closestPointY + toCenter.y);
+   }
+   
+   
+   if(toCenter.mag() < radius)
+   {
+     float overlap = radius - toCenter.mag();
+     toCenter.normalize();
+     toCenter.mult(overlap);
+     fill(collide);
+     return new PVector(circlePos.x + toCenter.x, circlePos.y + toCenter.y);
+   }
+   else
+   {
+     fill(noCollide);
+     return circlePos;
+   }
  }
  
  ArrayList<Line> getLines()
@@ -348,4 +387,6 @@ class Box{
    rect(left, top, boxWidth, boxHeight);
 
  }
+
+
 }
