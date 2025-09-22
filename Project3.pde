@@ -230,23 +230,54 @@ void PartThree()
   float radius = cp5.getController("sliderRadius").getValue();
   PVector circlePos = new PVector(mouseX, mouseY);
   b.Draw();
-  circlePos = b.BoxToCircle(circlePos, radius);
+  circlePos = b.BoxToCircle(circlePos, radius).updatedPos;
   circle(circlePos.x, circlePos.y, radius * 2);
   
   
 }
-
+PVector movementHeading = new PVector(0,0);
+PVector circlePos = new PVector(50, 500);
 void PartFour()
 {
-  // TODO: Draw the boxes from the ArrayList
+  float radius = cp5.getController("sliderRadius").getValue();
+  float movementSpeed = cp5.getController("sliderMovementSpeed").getValue();
   
+
+  
+  // TODO: Draw the boxes from the ArrayList
   strokeWeight(weightVal);
+  for(Box b : boxes)
+  {
+    b.Draw();
+    CollisionObj collision = b.BoxToCircle(circlePos, radius);
+    if(collision.collisionDetected)
+    {
+      PVector toCenter = collision.toObj;
+      if(abs(toCenter.x) > abs(toCenter.y))
+      {
+        movementHeading = new PVector(movementHeading.x * -1, movementHeading.y);
+      }
+      else if(abs(toCenter.x) < abs(toCenter.y))
+      {
+        movementHeading = new PVector(movementHeading.x, movementHeading.y * -1);
+      }
+      else
+      {
+        movementHeading = new PVector(movementHeading.x * -1, movementHeading.y * -1);
+      }
+    }
+  }
   // TODO: Implement box-to-circle collision against all boxes in the ArrayList object.
   // If there is a collision, "bounce" the moving object by inversting the appropriate
   // component of its direction vector
-  
+  movementHeading.normalize();
+  movementHeading.mult(movementSpeed);
+  circlePos.x = circlePos.x + movementHeading.x;
+  circlePos.y = circlePos.y + movementHeading.y;
+  circle(circlePos.x, circlePos.y, radius * 2);
   stroke(255);
   // TODO: Draw a line from the object to the mouse (for aiming the object's direction vector)
+  line(mouseX, mouseY, circlePos.x, circlePos.y);
   stroke(0);
 
   return;
@@ -276,6 +307,7 @@ void mouseClicked()
   {
     // TODO: Get a direction vector from the object's center to the mouse
     // Normalize and set the object's direction vector with it
+    movementHeading = new PVector(mouseX - circlePos.x, mouseY - circlePos.y);
   }
 }
 
@@ -317,7 +349,17 @@ class Line{
    endPos = new PVector(endX, endY);
  }
 }
-
+class CollisionObj{
+ public PVector updatedPos;
+ public boolean collisionDetected;
+ public PVector toObj;
+ CollisionObj(PVector updatedPos, boolean collisionDetected, PVector toObj)
+ {
+   this.updatedPos = updatedPos;
+   this.collisionDetected = collisionDetected;
+   this.toObj = toObj;
+ }
+}
 
 class Box{
   public float top, left, boxWidth, boxHeight;
@@ -338,7 +380,7 @@ class Box{
  }
  
  //Returns the updated circlePos, accounting for collision
- PVector BoxToCircle(PVector circlePos, float radius)
+ CollisionObj BoxToCircle(PVector circlePos, float radius)
  {
    float closestPointX = max(left, min(left+boxWidth, circlePos.x));
    float closestPointY = max(top, min(top+boxHeight, circlePos.y));
@@ -358,15 +400,16 @@ class Box{
    if(toCenter.mag() < radius)
    {
      float overlap = radius - toCenter.mag();
+     PVector toCircle = toCenter.copy();
      toCenter.normalize();
      toCenter.mult(overlap);
-     fill(collide);
-     return new PVector(circlePos.x + toCenter.x, circlePos.y + toCenter.y);
+     //fill(collide);
+     return new CollisionObj(new PVector(circlePos.x + toCenter.x, circlePos.y + toCenter.y), true, toCircle);
    }
    else
    {
      fill(noCollide);
-     return circlePos;
+     return new CollisionObj(circlePos, false, toCenter);
    }
  }
  
