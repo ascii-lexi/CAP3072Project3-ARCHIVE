@@ -33,7 +33,7 @@ void setup()
      .setWidth(100);
   cp5.addSlider("sliderMovementSpeed")
      .setCaptionLabel("Movement Speed")
-     .setRange(10,80)
+     .setRange(1,30)
      .setPosition(40,70)
      .setWidth(100);
   cp5.addButton("buttonPrevious")
@@ -253,6 +253,7 @@ void PartFour()
     if(collision.collisionDetected)
     {
       PVector toCenter = collision.toObj;
+      circlePos = collision.updatedPos;
       if(abs(toCenter.x) > abs(toCenter.y))
       {
         movementHeading = new PVector(movementHeading.x * -1, movementHeading.y);
@@ -274,6 +275,7 @@ void PartFour()
   movementHeading.mult(movementSpeed);
   circlePos.x = circlePos.x + movementHeading.x;
   circlePos.y = circlePos.y + movementHeading.y;
+  movementHeading.normalize();
   circle(circlePos.x, circlePos.y, radius * 2);
   stroke(255);
   // TODO: Draw a line from the object to the mouse (for aiming the object's direction vector)
